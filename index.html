@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>3500 汉字 — Học chữ Hán thông dụng</title>
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-zh">3500</span>
+      <span class="brand-han">汉字</span>
+      <span class="brand-sub">Học chữ Hán thông dụng</span>
+    </div>
+    <nav class="view-tabs" id="view-tabs">
+      <button class="tab active" data-view="browse" type="button">📖 Tra cứu</button>
+      <button class="tab" data-view="flash" type="button">🎴 Flashcard <span class="tab-badge" id="tab-badge-due">0</span></button>
+      <button class="tab" data-view="quiz" type="button">🎯 Quiz</button>
+      <button class="tab" data-view="progress" type="button">📊 Tiến độ</button>
+    </nav>
+    <div class="search-wrap" id="search-wrap">
+      <input id="search" type="search" placeholder="Tìm chữ Hán, pinyin, Hán-Việt hoặc nghĩa…" autocomplete="off" />
+      <span id="search-hint" class="search-hint"></span>
+    </div>
+    <div class="topbar-meta">
+      <span id="meta-total">—</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar" id="sidebar">
+      <h2 class="sidebar-title">Nhóm 500</h2>
+      <nav id="chunk-nav" class="chunk-nav"></nav>
+      <div class="sidebar-foot">
+        <button id="btn-random" class="btn-ghost" type="button">🎲 Chữ ngẫu nhiên</button>
+      </div>
+    </aside>
+
+    <section class="content">
+      <!-- View: Browse (default) -->
+      <div class="view view-browse active" id="view-browse">
+        <div id="status" class="status">Đang tải dữ liệu…</div>
+        <div id="grid" class="grid" hidden></div>
+        <div id="results" class="results" hidden></div>
+      </div>
+
+      <!-- View: Flashcard -->
+      <div class="view view-flash" id="view-flash" hidden>
+        <div class="flash-setup" id="flash-setup">
+          <h2>🎴 Flashcard</h2>
+          <p class="muted">Học theo SRS (lặp lại ngắt quãng). Tiến độ lưu cục bộ trên trình duyệt.</p>
+          <div class="form-row">
+            <label>Nguồn thẻ</label>
+            <select id="flash-source">
+              <option value="due">Chỉ chữ tới hạn ôn (mặc định)</option>
+              <option value="new">Chỉ chữ chưa học</option>
+              <option value="all">Tất cả (due + new trộn)</option>
+              <option value="chunk">Theo nhóm hiện tại</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Số chữ tối đa / phiên</label>
+            <div class="num-row">
+              <input id="flash-limit" type="number" min="1" max="3500" step="1" value="20" />
+              <div class="num-presets" data-target="flash-limit">
+                <button type="button" data-v="10">10</button>
+                <button type="button" data-v="20">20</button>
+                <button type="button" data-v="50">50</button>
+                <button type="button" data-v="100">100</button>
+                <button type="button" data-v="9999">Tất cả</button>
+              </div>
+            </div>
+          </div>
+          <div class="flash-stats" id="flash-stats">
+            <div><span class="num" id="fs-due">0</span><span class="lbl">tới hạn</span></div>
+            <div><span class="num" id="fs-new">0</span><span class="lbl">chưa học</span></div>
+            <div><span class="num" id="fs-learning">0</span><span class="lbl">đang học</span></div>
+            <div><span class="num" id="fs-mature">0</span><span class="lbl">thuộc</span></div>
+          </div>
+          <button class="btn-primary" id="flash-start" type="button">Bắt đầu →</button>
+        </div>
+
+        <div class="flash-session" id="flash-session" hidden>
+          <div class="flash-bar">
+            <span class="flash-progress" id="flash-progress">0 / 0</span>
+            <button class="btn-ghost flash-end" id="flash-end" type="button">Kết thúc phiên</button>
+          </div>
+          <div class="flash-card" id="flash-card">
+            <div class="flash-front" id="flash-front"></div>
+            <div class="flash-back" id="flash-back" hidden></div>
+          </div>
+          <div class="flash-controls" id="flash-controls">
+            <button class="btn-show" id="btn-show" type="button">Hiện đáp án (Space)</button>
+            <div class="flash-rate" id="flash-rate" hidden>
+              <button class="rate rate-1" data-r="1" type="button"><b>Quên</b><span>1</span></button>
+              <button class="rate rate-2" data-r="2" type="button"><b>Khó</b><span>2</span></button>
+              <button class="rate rate-3" data-r="3" type="button"><b>Tốt</b><span>3</span></button>
+              <button class="rate rate-4" data-r="4" type="button"><b>Dễ</b><span>4</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flash-done" id="flash-done" hidden>
+          <h2>✓ Hết phiên</h2>
+          <div class="flash-done-stats" id="flash-done-stats"></div>
+          <button class="btn-primary" id="flash-again" type="button">Phiên mới</button>
+        </div>
+      </div>
+
+      <!-- View: Quiz -->
+      <div class="view view-quiz" id="view-quiz" hidden>
+        <div class="quiz-setup" id="quiz-setup">
+          <h2>🎯 Quiz trắc nghiệm</h2>
+          <p class="muted">4 đáp án — chọn đáp án đúng. Không ảnh hưởng SRS.</p>
+          <div class="form-row">
+            <label>Loại câu hỏi</label>
+            <select id="quiz-type">
+              <option value="char2mean">Chữ Hán → Nghĩa</option>
+              <option value="mean2char">Nghĩa → Chữ Hán</option>
+              <option value="char2pinyin">Chữ Hán → Pinyin</option>
+              <option value="char2hv">Chữ Hán → Hán-Việt</option>
+              <option value="mix">Trộn ngẫu nhiên</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Nguồn</label>
+            <select id="quiz-source">
+              <option value="chunk">Nhóm hiện tại</option>
+              <option value="all">Tất cả 3500</option>
+              <option value="learned">Chỉ chữ đã học</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Số câu</label>
+            <div class="num-row">
+              <input id="quiz-count" type="number" min="1" max="500" step="1" value="20" />
+              <div class="num-presets" data-target="quiz-count">
+                <button type="button" data-v="10">10</button>
+                <button type="button" data-v="20">20</button>
+                <button type="button" data-v="50">50</button>
+                <button type="button" data-v="100">100</button>
+              </div>
+            </div>
+          </div>
+          <button class="btn-primary" id="quiz-start" type="button">Bắt đầu →</button>
+        </div>
+
+        <div class="quiz-session" id="quiz-session" hidden>
+          <div class="quiz-bar">
+            <span class="quiz-progress" id="quiz-progress">0 / 0</span>
+            <span class="quiz-score" id="quiz-score">✓ 0 · ✗ 0</span>
+            <button class="btn-ghost" id="quiz-end" type="button">Thoát</button>
+          </div>
+          <div class="quiz-prompt" id="quiz-prompt"></div>
+          <div class="quiz-options" id="quiz-options"></div>
+          <div class="quiz-feedback" id="quiz-feedback" hidden></div>
+        </div>
+
+        <div class="quiz-done" id="quiz-done" hidden>
+          <h2>Kết quả</h2>
+          <div class="quiz-final" id="quiz-final"></div>
+          <h3>Câu sai</h3>
+          <div class="quiz-wrongs" id="quiz-wrongs"></div>
+          <button class="btn-primary" id="quiz-again" type="button">Phiên mới</button>
+        </div>
+      </div>
+
+      <!-- View: Progress -->
+      <div class="view view-progress" id="view-progress" hidden>
+        <h2>📊 Tiến độ học</h2>
+        <div class="prog-summary" id="prog-summary"></div>
+        <h3>Theo nhóm 500</h3>
+        <div class="prog-chunks" id="prog-chunks"></div>
+        <h3>Sắp tới hạn ôn</h3>
+        <div class="prog-upcoming" id="prog-upcoming"></div>
+        <div class="prog-actions">
+          <button class="btn-ghost" id="prog-export" type="button">⤓ Xuất tiến độ (JSON)</button>
+          <button class="btn-ghost" id="prog-import" type="button">⤴ Nhập tiến độ</button>
+          <input type="file" id="prog-import-file" accept="application/json" hidden />
+          <button class="btn-danger" id="prog-reset" type="button">🗑 Xoá toàn bộ tiến độ</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="detail" id="detail" hidden>
+      <button class="detail-close" id="detail-close" aria-label="Đóng">×</button>
+      <div class="detail-body" id="detail-body"></div>
+    </aside>
+  </main>
+
+  <div id="overlay" class="overlay" hidden></div>
+
+  <script src="assets/app.js" defer></script>
+</body>
+</html>
